@@ -1,0 +1,202 @@
+
+===== PAGE 1 =====
+Autonomous Drone 
+Navigation Through 
+Unknown Environments
+Comparing A*, RRT, PPO, and SAC in Autonomous 
+Unmanned Aerial Vehicles
+DENNIS MORGAN, BRANDON IKWUAGWU, NOAH KIM, AND KRISTIAN HIPOLITO
+CS 3793 GROUP PRESENTATION
+
+===== PAGE 2 =====
+Project Description
+• Research area: Autonomous drone navigation in unknown, obstacle-filled 
+environments, reinforcement learning in autonomous vehicles.
+• Goal: Aviate a simulated quadcopter from a starting point to a target location, with 
+no map or pre-determined geographic data, and a 0% collisions rate.
+• Approach: Implement and compare four RL methods/Algorithms (A* search, 
+Rapidly-exploring Random Tree (RRT), Proximal Policy Optimization (PPO), and 
+Soft Actor Critic (SAC)) on identical simulated worlds.
+• Extension: A hybrid system where a PPO-trained policy guides RRT sampling
+• Tools: gym-pybullet-drones, built on the PyBullet physics engine.
+
+===== PAGE 3 =====
+Problem Statement
+• Most UAVs use a Global Positioning System (GPS) to reach a target destination; 
+however GPS navigation gives directions with no regard for obstacles or other 
+environmental factors in between its starting and target positions.
+• Real environments are unpredictable: unknown objects, terrain, and weather effects 
+(such as rain and wind) can affect traversal.
+• Our question: How can a drone navigate on its own through an environment it has no 
+map of, avoiding obstacles to reach a target location?
+○
+What is the most efficient and complete reinforcement learning 
+model/algorithm (or combination of them), that simulates effective navigation of 
+an Unmanned Aerial Vehicle (UAV).
+
+===== PAGE 4 =====
+Dataset
+●
+The dataset we used to train our drone navigation is a generated environment from the PyBullet python library 
+(gym-pybullet-drone), that creates environment variables/obstacles of differing density.
+(Medium density)
+(Extreme  density)
+(Result overview)
+
+===== PAGE 5 =====
+Experimental Environment
+●
+10 episodes per method and different 
+layouts of various obstacle intensities 
+to test efficiency across a spectra of 
+varying environments.
+●
+Layouts randomly procedurally 
+generated with different object 
+densities.
+●
+Success means reaching the goal 
+with no collision; a 3 second stall 
+counts as a “stuck” episode, 
+indicating a fail.
+●
+Overview of current test results 
+shown in figure 1.
+(Environmental dataset self-generated from testing methods in PyBullet*)
+
+===== PAGE 6 =====
+Evaluation Metrics
+• Success rate: Episodes of drone navigation that reach the goal state stuck are 
+considered as a “success”.
+○
+This excludes episodes resulting in collisions.
+○
+This also excludes “stuck” episodes.
+• Path ratio: Distance flown ÷ straight-line start-to-goal distance (1.0 is ideal)
+• Time to goal: Seconds taken for drone to reach the target from starting location.
+• Collisions, stuck events, and replans: All counted per episode
+• All four methods are scored on the same seeds, for each layout
+
+===== PAGE 7 =====
+Research Methods
+1. A* path planning
+Searches the occupancy grid for the lowest-cost path to 
+the goal. Unknown space is assumed free, so the first 
+path is optimistic. The drone re-plans whenever new 
+obstacles block the route ahead, constantly searching 
+for a new path from a given point to the goal node.
+2. RRT planning
+Grows a tree of random samples over the same map 
+until a branch reaches the goal. If new sensor data 
+blocks the path, a new tree is grown from the drone’s 
+current position.
+3. PPO learning
+No map and no planner. The policy takes range 
+readings, goal direction, and velocity, and outputs a 
+velocity command. The reward gives progress toward 
+the goal, penalizes crashes and leaving the arena, and 
+pays a bonus for arriving. Trained across mixed layouts 
+in parallel simulations.
+4. SAC learning
+Same environment and reward, trained with 
+maximum-entropy learning. The entropy bonus keeps 
+the policy exploring instead of settling on the first route 
+that works, which helps against dead-end pockets. 
+Training randomizes obstacle layouts.
+
+===== PAGE 8 =====
+New Approach: PPO-Guided RRT
+• RRT branching wastes many random samples on nodes that end in collisions or getting stuck.
+• Idea: a PPO policy learns a collision-avoiding sampling strategy that guides how RRT creates 
+new branches, gaining the benefits of RRT’s wide array of paths while utilizing PPO’s 
+penalization of collisions and emphasis on speed.
+• RRT keeps its map-based collision checks, so every path is still verified
+• Expected benefit: a collision free path found at a  faster rate, especially in settings of dense 
+and maze layouts
+• Test: Compare PPO-Guided RRT against standard RRT on various metrics- such as success 
+rate, path ratio, # of collisions, and time.
+
+===== PAGE 9 =====
+01
+02
+03
+Research Challenges
+Creating a test environment that can be repeated with minimal uncontrollable 
+variants.
+Maintaining fair comparisons for all learning models. Planners and learned policies 
+work very differently but must have consistent scorings across.
+Implementing dynamic replanning for flight episodes, making sure that the time to 
+compute redirection doesn’t exceed the drones simulated reaction capabilities.
+
+===== PAGE 10 =====
+01
+02
+03
+Research Solutions
+Create virtual simulated environment to control environment variables and get accurate 
+results
+Used consistent environment seeds and drone configurations
+Implement a fast and lightweight backup navigation method for drone navigation, such 
+as A* search, in scenarios when forms of dynamic replanning exceed the drones 
+simulated reaction capacities.
+
+===== PAGE 11 =====
+Lines of Effort
+01
+Create method 
+simulated 
+environments
+02
+Developing a robust 
+reward design for 
+drone advancement, 
+which dictates 
+progress (i.e. avoiding 
+obstacles).
+03
+Allow more 
+training time
+04
+Increase data 
+sample size 
+(number of 
+episodes executed)
+05
+Introduce other 
+realistic 
+environmental 
+hazards such as 
+wind
+
+===== PAGE 12 =====
+Summary
+References
+●
+Hao, Wenjian, et al. "Cell A* for Navigation of Unmanned Aerial Vehicles in Partially-Known 
+Environments." arXiv, 2020, arxiv.org/abs/2009.07404. 
+●
+Ikli, Sana, and Ilhem Quenel. "Autonomous Drone Takeoff and Navigation Using Reinforcement 
+Learning." Proceedings of the 16th International Conference on Agents and Artificial Intelligence, vol. 3, 
+SCITEPRESS, 2024, pp. 63–71, www.scitepress.org/publishedPapers/2024/122963/pdf/index.html.  
+●
+Kothari, Mangal, et al. "A Suboptimal Path Planning Algorithm Using Rapidly Exploring Random Trees." 
+International Journal of Aerospace Innovations, vol. 2, no. 1–2, 2010, pp. 93–104, 
+researchportal.northumbria.ac.uk/en/publications/a-suboptimal-path-planning-algorithm-using-rapidly-ex
+ploring-rand-2/. 
+●
+You, Xi, and Wenjun Yi. "Multimodal History-Window Gated-Attention Soft Actor–Critic for Urban 
+Low-Altitude UAV Navigation." Drones, vol. 10, no. 8, 2026, article 605, 
+https://doi.org/10.3390/drones10080605. 
+●
+Simulator: gym-pybullet-drones (Panerati et al., 2021). github.com/utiasDSL/gym-pybullet-drones.
+●
+Python libraries: NumPy, PyBullet, Gymnasium, Stable-Baselines3.
+●Project Description
+●Problem Statement
+●Experimental Environment
+●Evaluation Metrics
+●Research Methods
+●New Approach
+●Research Challenges
+●Research Solutions and 
+Lines of Effort
